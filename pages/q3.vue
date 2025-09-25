@@ -8,6 +8,40 @@
         {{ getGiftTips }}
       </code>
     </pre>
+    <pre
+      class="bg-gray-50/10 border border-[#00DC42]/50 dark:bg-white/5 flex flex-col gap-1 p-2 rounded-lg sm:col-span-2 my-4">
+      <code class="language-ts">
+        enum DEVICE {
+          APP = 1,
+          MOBILE_WEB = 2,
+          PC = 3,
+        }
+
+        type DeviceKey = 'APP' | 'PC' | 'APP_PC';
+
+        function newGetGiftTips(deviceScope: readonly number[]): string {
+          const hasApp = deviceScope.includes(DEVICE.APP);
+          const hasMobileWeb = deviceScope.includes(DEVICE.MOBILE_WEB);
+          const hasPc = deviceScope.includes(DEVICE.PC);
+
+          if (hasMobileWeb) {
+            return 'Exclusive to the Mobile Web';
+          }
+
+          const mapping = {
+            APP: 'Exclusive to the App / PC',
+            PC: 'Exclusive to the App / PC',
+            APP_PC: 'Exclusive to the App / Mobile Web',
+          };
+
+          let key: DeviceKey | null = null;
+          if (hasApp && hasPc) key = 'APP_PC';
+          else if (hasApp) key = 'APP';
+          else if (hasPc) key = 'PC';
+
+          return key ? mapping[key] : '';
+        }
+      </code></pre>
   </div>
 </template>
 
@@ -25,7 +59,7 @@ defineOptions({
   name: 'Q3',
 })
 
-function getGiftTips(deviceScope) {
+function getGiftTips(deviceScope: number[]) {
   let isSupportApp = 0,
     isSupportPc = 0,
     marker = 0,
@@ -59,6 +93,40 @@ function getGiftTips(deviceScope) {
   }
 
   return maskTips;
+}
+
+enum DEVICE {
+  APP = 1,
+  MOBILE_WEB = 2,
+  PC = 3,
+}
+
+type DeviceKey = 'APP' | 'PC' | 'APP_PC';
+
+
+function newGetGiftTips(deviceScope: readonly number[]): string {
+  const hasApp = deviceScope.includes(DEVICE.APP);
+  const hasMobileWeb = deviceScope.includes(DEVICE.MOBILE_WEB);
+  const hasPc = deviceScope.includes(DEVICE.PC);
+
+
+  if (hasMobileWeb) {
+    return 'Exclusive to the Mobile Web';
+  }
+
+  const mapping: Record<DeviceKey, string> = {
+    APP: 'Exclusive to the App / PC',
+    PC: 'Exclusive to the App / PC',
+    APP_PC: 'Exclusive to the App / Mobile Web',
+  };
+
+
+  let key: DeviceKey | null = null;
+  if (hasApp && hasPc) key = 'APP_PC';
+  else if (hasApp) key = 'APP';
+  else if (hasPc) key = 'PC';
+
+  return key ? mapping[key] : '';
 }
 
 </script>
