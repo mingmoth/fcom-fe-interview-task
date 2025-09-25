@@ -8,11 +8,11 @@
     </h1>
 
     <UCollapsible class="rounded-lg border border-gray-200 p-4">
-        <h2 class="text-4">Click to see some hints</h2>
-        <template #content>
-          <VideoCard :source="vQ5" />
-        </template>
-      </UCollapsible>
+      <h2 class="text-4">Click to see some hints</h2>
+      <template #content>
+        <VideoCard :source="vQ5" />
+      </template>
+    </UCollapsible>
     <Separator />
 
     <h2 class="text-lg">Show Data here:</h2>
@@ -25,6 +25,7 @@
 </template>
 
 <script lang="ts" setup>
+import { ref } from 'vue'
 import { useQ5 } from '@/composables/useQ5'
 import vQ5 from '@/assets/q5.mov'
 
@@ -40,17 +41,26 @@ defineOptions({
   name: 'Q5',
 })
 
-const data = ref<any>([])
+const data = ref<any[]>([])
 
 const { 
   fetchList,
   fetchDetail,
 } = useQ5()
 
-const run = () => {}
+const run = async () => {
+  data.value = [] // 清空舊資料
+  try {
+    // step1: 取得 list
+    const list = await fetchList()
 
+    // step2: 逐一取 detail
+    for (const item of list) {
+      const detail = await fetchDetail(item.id)
+      data.value.push(detail) // 收集結果
+    }
+  } catch (err) {
+    console.error('Run error:', err)
+  }
+}
 </script>
-
-<style>
-
-</style>
